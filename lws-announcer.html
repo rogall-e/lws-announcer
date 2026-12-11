@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last War alliance announcer</title>
+<meta name="claude:search" content="A form that turns one Last War: Survivor event announcement into matching English, Japanese and Korean text in a fixed layout. It converts event time to server, UTC, JST, KST and CET and uses an editable glossary for game terms. Similar to an alliance chat announcement template or translation helper.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8e8e2;--panel:#f6f6f1;--ink:#1d221d;--mute:#5b625a;--line:#c6c7bc;--acc:#3b5a3c;--accfg:#fff;--haz:#d4a72c;--bad:#9a3412}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161915;--panel:#20251f;--ink:#e6e8e0;--mute:#9aa296;--line:#343a32;--acc:#8fb98a;--accfg:#151a14;--haz:#d4a72c;--bad:#f0a070}}
+:root[data-theme="dark"]{--bg:#161915;--panel:#20251f;--ink:#e6e8e0;--mute:#9aa296;--line:#343a32;--acc:#8fb98a;--accfg:#151a14;--haz:#d4a72c;--bad:#f0a070}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,"Hiragino Sans","Noto Sans JP","Malgun Gothic",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 30px/1.15 "Barlow Semi Condensed",system-ui,sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:500}
+#gl{font:14px/1.5 ui-monospace,Menlo,Consolas,"Noto Sans JP","Malgun Gothic",monospace;min-height:260px}
+.out{margin-bottom:16px;border-left:6px solid var(--haz)}
+.out:last-child{margin-bottom:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.head h2{font:700 19px/1.2 "Barlow Semi Condensed",system-ui,sans-serif;margin:0}
+.meta{color:var(--mute);font-size:14px}
+.meta.over{color:var(--bad);font-weight:500}
+button{font:500 15px/1 Barlow,system-ui,sans-serif;background:var(--acc);color:var(--accfg);border:0;border-radius:4px;padding:9px 14px;cursor:pointer}
+.out textarea{resize:vertical;line-height:1.55}
+#go{margin-top:16px;width:100%;padding:12px 14px;font-size:17px}
+#warn{color:var(--bad);font-size:14px;margin:0 0 12px;min-height:0}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Alliance event announcer</h1>
+<p class="sub">Fill in the form once. The English, Japanese and Korean versions use the same layout and the same glossary terms.</p>
+<div class="grid">
+<section class="panel" aria-label="Announcement details">
+<label for="type">Event type</label>
+<select id="type">
+<option>VS Duel</option><option>Arms Race</option><option selected>Desert Storm</option><option>Canyon Clash</option><option>Zombie Invasion</option><option>Doomsday</option><option value="__custom">Other event (type name)</option>
+</select>
+<input id="typec" placeholder="Event name" style="margin-top:8px" hidden>
+<div class="row">
+<div><label for="date">Date</label><input id="date" type="date"></div>
+<div><label for="time">Time</label><input id="time" type="time" value="20:00"></div>
+<div><label for="off">Server UTC offset</label><input id="off" type="number" min="-12" max="14" step="1" value="-2"></div>
+</div>
+<p class="hint">Date and time are server time. Check the offset against your game client.</p>
+<label for="req">Requirements</label>
+<input id="req" value="Mandatory, Online 15 min early">
+<label for="rew">Rewards</label>
+<input id="rew" value="Universal Shards, Speedups">
+<p class="hint">Separate items with commas. Terms found in the glossary are translated.</p>
+<label for="nen">Note (English)</label>
+<textarea id="nen" rows="2">Please sign up in alliance chat.</textarea>
+<details>
+<summary>Own wording for the Japanese and Korean note</summary>
+<label for="nja">Note (Japanese)</label>
+<textarea id="nja" rows="2" lang="ja"></textarea>
+<label for="nko">Note (Korean)</label>
+<textarea id="nko" rows="2" lang="ko"></textarea>
+<p class="hint">If left empty, the English note is copied as written.</p>
+</details>
+<details>
+<summary>Glossary (English | Japanese | Korean)</summary>
+<p class="hint">Starter terms. Have your Japanese and Korean members correct them to match their game language. One term per line.</p>
+<textarea id="gl" spellcheck="false"></textarea>
+</details>
+<label for="lim">Chat character limit</label>
+<input id="lim" type="number" min="20" step="10" value="200">
+<p class="hint">Only used to flag long messages. Set it to your alliance chat limit.</p>
+<button type="button" id="go">Create announcement</button>
+<p class="hint" id="status">The script has not started. Reload the page, or open the link in Safari or Chrome.</p>
+</section>
+<section aria-label="Announcements">
+<p id="warn" role="status"></p>
+<div class="panel out"><div class="head"><h2>English</h2><span class="meta" id="c-en"></span><button type="button" data-c="en">Copy</button></div><textarea id="o-en" readonly></textarea></div>
+<div class="panel out"><div class="head"><h2>日本語</h2><span class="meta" id="c-ja"></span><button type="button" data-c="ja">Copy</button></div><textarea id="o-ja" lang="ja" readonly></textarea></div>
+<div class="panel out"><div class="head"><h2>한국어</h2><span class="meta" id="c-ko"></span><button type="button" data-c="ko">Copy</button></div><textarea id="o-ko" lang="ko" readonly></textarea></div>
+</section>
+</div>
+</main>
+<script>
+window.onerror=(m,s,l)=>{const e=document.getElementById('status');if(e)e.textContent='Error: '+m+' (line '+l+')'};
+const $=id=>document.getElementById(id);
+const DEF=`VS Duel | VSデュエル | VS 듀얼
+Arms Race | 軍備競争 | 군비 경쟁
+Desert Storm | 砂漠の嵐 | 사막 폭풍
+Canyon Clash | キャニオンクラッシュ | 캐니언 클래시
+Zombie Invasion | ゾンビ侵攻 | 좀비 침공
+Doomsday | ドゥームズデイ | 둠스데이
+Exclusive Weapon | 専用武器 | 전용 무기
+Hero Shards | ヒーローの欠片 | 영웅 조각
+Universal Shards | 汎用欠片 | 범용 조각
+Speedups | スピードアップ | 가속
+Valor Badges | 勇気のバッジ | 용맹 배지
+Skill Medals | スキルメダル | 스킬 메달
+Alliance | 同盟 | 연맹
+Mandatory | 参加必須 | 필수 참가
+Optional | 任意参加 | 자율 참가
+All members | 全メンバー | 전체 멤버
+Online 15 min early | 15分前までにログイン | 15분 전까지 접속`;
+const L={
+ en:{loc:'en',lab:['Event Type','Date','Time','Requirements','Rewards','Note'],sep:': ',join:', ',srv:'server'},
+ ja:{loc:'ja',lab:['イベント','日付','時間','参加条件','報酬','備考'],sep:'：',join:'、',srv:'サーバー'},
+ ko:{loc:'ko',lab:['이벤트','날짜','시간','참가 조건','보상','비고'],sep:': ',join:', ',srv:'서버'}
+};
+function glossary(){return $('gl').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>=3&&a[0]).map(a=>({en:a[0],ja:a[1]||a[0],ko:a[2]||a[0]}))}
+function rep(t,lang,g){
+ if(lang==='en')return t;
+ [...g].sort((a,b)=>b.en.length-a.en.length).forEach(x=>{
+  t=t.replace(new RegExp('(^|[^A-Za-z])('+x.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','gi'),(m,p)=>p+x[lang]);
+ });
+ return t;
+}
+const items=t=>t.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+function zone(tz,ms){
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+ return {t:p.hour+':'+p.minute,d:p.year+'-'+p.month+'-'+p.day};
+}
+function times(lang){
+ const d=$('date').value,t=$('time').value;
+ if(!d||!t)return '';
+ const off=parseInt($('off').value||'0',10);
+ const [y,m,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);
+ const utcMs=Date.UTC(y,m-1,da,h,mi)-off*3600000;
+ const day=s=>{const n=Math.round((Date.parse(s+'T00:00:00Z')-Date.parse(d+'T00:00:00Z'))/864e5);return n?' ('+(n>0?'+':'')+n+')':''};
+ const tm=s=>+s.slice(0,2)*60+ +s.slice(3);
+ const u=zone('UTC',utcMs),j=zone('Asia/Tokyo',utcMs),k=zone('Asia/Seoul',utcMs),b=zone('Europe/Berlin',utcMs);
+ const cet=((tm(b.t)-tm(u.t)+1440)%1440)===60?'CET':'CEST';
+ const sign=(off>=0?'+':'')+off;
+ return [t+' '+L[lang].srv+' (UTC'+sign+')',u.t+' UTC'+day(u.d),j.t+' JST'+day(j.d),k.t+' KST'+day(k.d),b.t+' '+cet+day(b.d)].join(' / ');
+}
+function typeVal(){const s=$('type').value;$('typec').hidden=s!=='__custom';return s==='__custom'?$('typec').value.trim():s}
+function build(lang,g){
+ const c=L[lang];
+ const dt=$('date').value;
+ const dateStr=dt?new Intl.DateTimeFormat(c.loc,{timeZone:'UTC',year:'numeric',month:'short',day:'numeric',weekday:'short'}).format(new Date(dt+'T00:00:00Z')):'';
+ const join=a=>a.map(s=>rep(s,lang,g)).join(c.join);
+ let note=lang==='ja'?$('nja').value.trim():lang==='ko'?$('nko').value.trim():'';
+ if(!note)note=$('nen').value.trim();
+ const vals=[rep(typeVal(),lang,g),dateStr,times(lang),join(items($('req').value)),join(items($('rew').value)),note];
+ return vals.map((v,i)=>(i<3||v)?c.lab[i]+c.sep+v:null).filter(Boolean).join('\n');
+}
+function render(){try{renderInner()}catch(e){$('warn').textContent='Error: '+e.message}}
+function renderInner(){
+ const g=glossary(),lim=+$('lim').value||200;
+ ['en','ja','ko'].forEach(l=>{
+  const s=build(l,g),o=$('o-'+l);
+  o.value=s;o.rows=s.split('\n').length+1;
+  const c=$('c-'+l);c.textContent=[...s].length+' / '+lim;
+  c.className='meta'+([...s].length>lim?' over':'');
+ });
+ const left=[typeVal(),...items($('req').value),...items($('rew').value)].map(s=>s.trim()).filter(s=>s&&rep(s,'ja',g)===s&&/[A-Za-z]{3,}/.test(s));
+ $('warn').textContent=left.length?'Not in the glossary, left in English: '+left.join(', '):'';
+}
+document.querySelectorAll('input,textarea,select').forEach(e=>e.addEventListener('input',()=>{
+ if(e.id==='gl'){try{localStorage.setItem('lwg',e.value)}catch(x){}}
+ render();
+}));
+document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',async()=>{
+ const t=$('o-'+b.dataset.c);
+ try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();try{document.execCommand('copy')}catch(x){}}
+ const old=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=old,1200);
+}));
+$('go').addEventListener('click',()=>{render();$('warn').scrollIntoView({behavior:'smooth',block:'start'})});
+let saved=null;try{saved=localStorage.getItem('lwg')}catch(e){}
+$('gl').value=saved||DEF;
+$('date').value=new Date().toISOString().slice(0,10);
+render();
+$('status').textContent='Ready. Tap the button to refresh the announcements.';
+</script>
+</body>
+</html>
